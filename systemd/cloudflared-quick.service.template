@@ -1,0 +1,24 @@
+[Unit]
+Description=Cloudflare Quick Tunnel para ttyd (URL aleatoria *.trycloudflare.com)
+Documentation=https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/
+After=ttyd.service network-online.target
+Wants=network-online.target
+Requires=ttyd.service
+
+[Service]
+Type=simple
+User=__USER__
+Group=__USER__
+ExecStart=__INSTALL_DIR__/bin/quick-tunnel.sh
+Restart=on-failure
+RestartSec=10s
+StandardOutput=append:/var/log/cloudflared-quick.log
+StandardError=append:/var/log/cloudflared-quick.log
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

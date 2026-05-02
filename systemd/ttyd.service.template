@@ -1,0 +1,40 @@
+[Unit]
+Description=ttyd - terminal web (tmux + mobile toolbar)
+Documentation=https://github.com/tsl0922/ttyd
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=__USER__
+Group=__USER__
+Environment=TERM=xterm-256color
+Environment=LANG=C.UTF-8
+WorkingDirectory=__HOME__
+
+# Senha gerada automaticamente em /etc/ttyd-mobile/credentials (modo 0600).
+# A linha abaixo carrega TTYD_CREDS=user:senha como variavel de ambiente.
+EnvironmentFile=/etc/ttyd-mobile/credentials
+
+ExecStart=__TTYD_BIN__ \
+  --writable \
+  --port 7681 \
+  --interface 127.0.0.1 \
+  --credential ${TTYD_CREDS} \
+  --max-clients 5 \
+  --index __INSTALL_DIR__/www/index.html \
+  --client-option titleFixed=Terminal \
+  --client-option fontSize=14 \
+  --client-option disableLeaveAlert=true \
+  __TMUX_BIN__ new -A -s main
+
+Restart=on-failure
+RestartSec=5s
+
+# Hardening: o terminal sera USADO pelo usuario, entao NAO podemos travar
+# /home read-only (bash precisa escrever .bash_history etc). Mantemos so
+# o que nao quebra o uso normal.
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
